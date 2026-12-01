@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>WAAPI Cloud — Full-Access WhatsApp API Portal</title>
+  <title>WAAPI Cloud — Enterprise WhatsApp API Gateway</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #04070d;
-      --glass: rgba(15, 23, 42, 0.72);
-      --glass-heavy: rgba(10, 15, 28, 0.92);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-active: rgba(37, 211, 102, 0.45);
+      --bg: #03060c;
+      --surface: rgba(13, 20, 36, 0.72);
+      --surface-solid: rgba(9, 14, 26, 0.94);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(37, 211, 102, 0.45);
       --primary: #25D366;
-      --primary-dark: #16a34a;
+      --primary-deep: #15803d;
       --accent: #38bdf8;
       --purple: #a855f7;
-      --warning: #f59e0b;
       --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -35,664 +34,964 @@
     body {
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 10% 8%, rgba(37, 211, 102, 0.14), transparent 40%),
-        radial-gradient(circle at 90% 15%, rgba(56, 189, 248, 0.12), transparent 42%),
-        radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.09), transparent 48%);
+        radial-gradient(circle at 8% 6%, rgba(37, 211, 102, 0.16), transparent 38%),
+        radial-gradient(circle at 92% 14%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(168, 85, 247, 0.1), transparent 46%);
       color: var(--text);
       min-height: 100vh;
-      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 86px);
+      padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 88px);
       overflow-x: hidden;
     }
 
-    .app-shell { max-width: 1160px; margin: 0 auto; }
-
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 16px; background: var(--glass-heavy);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border); border-radius: 18px;
-      margin-bottom: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; }
-    .brand-logo {
-      width: 34px; height: 34px; border-radius: 10px;
+    /* Top Glass Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 18px;
+      background: var(--surface-solid);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--primary), #059669);
-      color: #021308; display: grid; place-items: center; font-weight: 900; font-size: 1rem;
-      box-shadow: 0 0 18px rgba(37, 211, 102, 0.4);
+      color: #021409;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      box-shadow: 0 0 22px rgba(37, 211, 102, 0.45);
     }
+
     .brand span { color: var(--primary); }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .uid-chip {
-      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
-      padding: 6px 11px; border-radius: 99px; font-size: 0.75rem; font-weight: 600;
-      color: var(--muted); cursor: pointer;
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .uid-chip b { color: var(--text); }
 
-    .status-badge {
-      display: flex; align-items: center; gap: 7px; padding: 6px 12px;
-      border-radius: 99px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
-      text-transform: uppercase; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+    .merchant-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
-    .status-badge.connected { background: rgba(37, 211, 102, 0.14); border-color: var(--border-active); color: var(--primary); }
-    .status-badge.connected .dot { background: var(--primary); box-shadow: 0 0 10px var(--primary); animation: blink 1.6s infinite; }
-    .status-badge.qr { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--accent); }
-    .status-badge.qr .dot { background: var(--accent); animation: blink 1.2s infinite; }
+    .merchant-pill:hover { border-color: var(--border-glow); }
+    .merchant-pill b { color: var(--text); }
 
-    @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.3); } }
+    .conn-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
 
-    .menu-bar {
-      display: flex; gap: 8px; background: var(--glass); backdrop-filter: blur(18px);
-      border: 1px solid var(--border); padding: 8px; border-radius: 16px;
-      margin-bottom: 18px; overflow-x: auto;
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
     }
-    .menu-btn {
-      flex: 1; min-width: 115px; padding: 10px 14px; border-radius: 12px;
-      border: 1px solid transparent; background: transparent; color: var(--muted);
-      font-size: 0.82rem; font-weight: 700; cursor: pointer; display: flex;
-      align-items: center; justify-content: center; gap: 7px; transition: all 0.2s ease; white-space: nowrap;
+
+    .conn-badge.connected {
+      background: rgba(37, 211, 102, 0.15);
+      border-color: var(--border-glow);
+      color: var(--primary);
     }
-    .menu-btn:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
-    .menu-btn.active {
-      background: linear-gradient(135deg, rgba(37, 211, 102, 0.18), rgba(56, 189, 248, 0.12));
-      border-color: var(--border-active); color: var(--primary); box-shadow: 0 4px 16px rgba(37, 211, 102, 0.14);
+    .conn-badge.connected .pulse-dot {
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    .conn-badge.qr {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+    }
+    .conn-badge.qr .pulse-dot {
+      background: var(--accent);
+      animation: pulseGlow 1.1s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.35); }
+    }
+
+    /* Navigation Menu Bar */
+    .nav-dock {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    .nav-item {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(37, 211, 102, 0.2), rgba(56, 189, 248, 0.12));
+      border-color: var(--border-glow);
+      color: var(--primary);
+      box-shadow: 0 4px 18px rgba(37, 211, 102, 0.16);
     }
 
     @media (max-width: 768px) {
-      .menu-bar {
-        position: fixed; bottom: calc(env(safe-area-inset-bottom) + 10px); left: 12px; right: 12px;
-        z-index: 900; margin-bottom: 0; background: rgba(8, 13, 24, 0.94);
-        border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
-        padding: 6px; border-radius: 18px;
+      .nav-dock {
+        position: fixed;
+        bottom: calc(env(safe-area-inset-bottom) + 10px);
+        left: 12px;
+        right: 12px;
+        z-index: 990;
+        margin-bottom: 0;
+        background: rgba(7, 11, 22, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8);
+        padding: 6px;
+        border-radius: 20px;
       }
-      .menu-btn { min-width: 0; flex-direction: column; gap: 3px; padding: 8px 4px; font-size: 0.68rem; }
-      .menu-btn span.ico { font-size: 1.05rem; }
+      .nav-item {
+        min-width: 0;
+        flex-direction: column;
+        gap: 3px;
+        padding: 8px 4px;
+        font-size: 0.68rem;
+      }
+      .nav-item span.icon { font-size: 1.1rem; }
     }
 
-    .view-section { display: none; animation: fadeIn 0.24s ease; }
-    .view-section.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    /* Section Views */
+    .page-view { display: none; animation: slideUp 0.25s ease; }
+    .page-view.active { display: block; }
 
-    .card {
-      background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35); margin-bottom: 16px;
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
-    .card-title { font-size: 0.98rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .pill-tag { font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: rgba(37, 211, 102, 0.15); color: var(--primary); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-
-    .kpi-box {
-      background: var(--glass); border: 1px solid var(--border); border-radius: 18px;
-      padding: 16px; position: relative; overflow: hidden;
+    /* Glass Cards */
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+      margin-bottom: 16px;
     }
-    .kpi-box::after {
-      content: ""; position: absolute; top: 0; right: 0; width: 60px; height: 60px;
-      background: radial-gradient(circle, rgba(37, 211, 102, 0.12), transparent 70%);
-    }
-    .kpi-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-num { font-size: 1.35rem; font-weight: 800; margin-top: 6px; color: var(--text); }
-    .kpi-sub { font-size: 0.72rem; color: var(--primary); margin-top: 4px; font-weight: 600; }
 
-    .analytics-split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
-    @media (max-width: 860px) { .analytics-split { grid-template-columns: 1fr; } }
-
-    .chart-bars {
-      display: flex; align-items: flex-end; justify-content: space-between; height: 150px;
-      gap: 10px; padding: 16px 8px 4px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
     }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
-    .bar-fill {
-      width: 100%; max-width: 34px; border-radius: 8px 8px 4px 4px;
-      background: linear-gradient(180deg, var(--primary), rgba(37, 211, 102, 0.25));
-      transition: height 0.5s ease; min-height: 8px;
-    }
-    .bar-day { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
 
+    .card-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-chip {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(37, 211, 102, 0.16);
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    /* Home KPI Analytics */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-tile {
+      background: linear-gradient(160deg, rgba(18, 28, 48, 0.8), rgba(10, 16, 29, 0.85));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-tile::before {
+      content: "";
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 70px; height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 211, 102, 0.16), transparent 70%);
+    }
+    .kpi-title { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.4rem; font-weight: 800; margin-top: 6px; color: var(--text); }
+    .kpi-foot { font-size: 0.72rem; color: var(--primary); margin-top: 4px; font-weight: 600; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .split-grid { grid-template-columns: 1fr; } }
+
+    /* Delivery Bar Chart */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 155px;
+      gap: 10px;
+      padding: 18px 8px 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-stick {
+      width: 100%;
+      max-width: 34px;
+      border-radius: 9px 9px 4px 4px;
+      background: linear-gradient(180deg, var(--primary), rgba(37, 211, 102, 0.22));
+      transition: height 0.5s ease;
+      min-height: 10px;
+    }
+    .bar-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+
+    /* Form Controls */
     input, textarea {
-      width: 100%; background: rgba(3, 6, 13, 0.75); border: 1px solid var(--border);
-      color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 0.88rem; outline: none; transition: 0.2s;
+      width: 100%;
+      background: rgba(3, 6, 13, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: 0.2s;
     }
-    input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.14); }
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.15);
+    }
 
     .btn {
-      padding: 11px 16px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.84rem;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: 0.2s;
+      padding: 11px 16px;
+      border-radius: 13px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.2s;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #021409; box-shadow: 0 6px 20px rgba(37, 211, 102, 0.28); }
-    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .btn-xs { padding: 6px 11px; font-size: 0.74rem; border-radius: 8px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+      color: #021409;
+      box-shadow: 0 6px 22px rgba(37, 211, 102, 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.11); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.32);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.74rem; border-radius: 9px; }
 
-    .cred-row {
-      display: flex; align-items: center; gap: 8px; background: rgba(2, 5, 11, 0.8);
-      border: 1px solid var(--border); padding: 8px 10px 8px 12px; border-radius: 12px; margin-bottom: 12px;
+    /* Key Box */
+    .key-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(2, 5, 11, 0.85);
+      border: 1px solid var(--border);
+      padding: 8px 10px 8px 13px;
+      border-radius: 13px;
+      margin-bottom: 12px;
     }
-    .cred-row code { flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent); overflow-x: auto; white-space: nowrap; }
+    .key-box code {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
 
-    .qr-stage {
-      width: 246px; height: 246px; margin: 16px auto; padding: 14px; border-radius: 22px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
-      border: 1px solid rgba(255,255,255,0.16); position: relative; display: flex; align-items: center; justify-content: center;
+    /* QR Scanner Frame */
+    .qr-frame {
+      width: 252px;
+      height: 252px;
+      margin: 18px auto;
+      padding: 14px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.18);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .qr-card-white {
-      width: 100%; height: 100%; background: #fff; border-radius: 14px;
-      display: flex; align-items: center; justify-content: center; padding: 10px; overflow: hidden;
+    .qr-inner-white {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
     }
-    .qr-card-white img { width: 100%; height: 100%; object-fit: contain; }
-    .laser {
-      position: absolute; left: 10px; right: 10px; height: 3px;
+    .qr-inner-white img { width: 100%; height: 100%; object-fit: contain; }
+    .scan-beam {
+      position: absolute;
+      left: 12px; right: 12px; height: 3px;
       background: linear-gradient(90deg, transparent, var(--primary), transparent);
-      box-shadow: 0 0 12px var(--primary); animation: laserMove 2.2s ease-in-out infinite; display: none;
+      box-shadow: 0 0 14px var(--primary);
+      animation: beamSweep 2.2s ease-in-out infinite;
+      display: none;
     }
-    @keyframes laserMove { 0%, 100% { top: 14px; } 50% { top: 226px; } }
+    @keyframes beamSweep { 0%, 100% { top: 16px; } 50% { top: 232px; } }
 
-    .connected-banner {
-      display: none; background: linear-gradient(145deg, rgba(37, 211, 102, 0.16), rgba(16, 185, 129, 0.05));
-      border: 1px solid var(--border-active); border-radius: 18px; padding: 22px; text-align: center; margin: 14px 0;
+    .linked-card {
+      display: none;
+      background: linear-gradient(145deg, rgba(37, 211, 102, 0.16), rgba(16, 185, 129, 0.05));
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      margin: 14px 0;
     }
 
-    .error-banner {
-      display: none; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5; padding: 10px 14px; border-radius: 12px; font-size: 0.78rem; margin-top: 10px; word-break: break-word;
+    .err-alert {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-size: 0.78rem;
+      margin-top: 10px;
+      word-break: break-word;
     }
 
-    .tabs-row { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
-    .code-tab {
-      padding: 7px 13px; border-radius: 9px; font-size: 0.76rem; font-weight: 700;
-      background: rgba(255, 255, 255, 0.05); color: var(--muted); cursor: pointer; white-space: nowrap;
+    /* Docs Tabs */
+    .doc-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .doc-tab {
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .code-tab.active { background: rgba(56, 189, 248, 0.16); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .doc-tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
 
     pre {
-      background: #02050b; border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.6; color: #e2e8f0; overflow-x: auto;
+      background: #02040a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      overflow-x: auto;
     }
 
-    .log-item {
-      display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
-      border-radius: 12px; margin-bottom: 8px; font-size: 0.8rem;
+    .activity-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
     }
 
-    .toast {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
-      background: rgba(15, 23, 42, 0.96); color: #fff; padding: 10px 18px; border-radius: 99px;
-      font-size: 0.82rem; font-weight: 700; border: 1px solid var(--primary);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: 0.25s ease; z-index: 9999;
+    .toast-pop {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      background: rgba(11, 18, 34, 0.96);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--primary);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 9999;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast-pop.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
 
-  <div class="app-shell">
-    <header class="topbar">
+  <div class="container">
+    <!-- Top Header -->
+    <header class="header">
       <div class="brand">
-        <div class="brand-logo">W</div>
+        <div class="brand-badge">W</div>
         <div>WA<span>API</span> Cloud</div>
       </div>
-      <div class="header-actions">
-        <div class="uid-chip" onclick="switchTab('workspace')">ID: <b id="headerUid">Not Set</b></div>
-        <div id="statusBadge" class="status-badge">
-          <span class="dot"></span>
-          <span id="statusText">OFFLINE</span>
+      <div class="header-right">
+        <div class="merchant-pill" onclick="openTab('workspace')">ID: <b id="topUidLabel">Not Set</b></div>
+        <div id="connBadge" class="conn-badge">
+          <span class="pulse-dot"></span>
+          <span id="connStatusLabel">OFFLINE</span>
         </div>
       </div>
     </header>
 
-    <nav class="menu-bar">
-      <button class="menu-btn active" data-tab="home" onclick="switchTab('home')">
-        <span class="ico">📊</span><span>Home</span>
+    <!-- All-In-One Navigation Dock -->
+    <nav class="nav-dock">
+      <button class="nav-item active" data-view="home" onclick="openTab('home')">
+        <span class="icon">📊</span><span>Home</span>
       </button>
-      <button class="menu-btn" data-tab="connect" onclick="switchTab('connect')">
-        <span class="ico">📱</span><span>QR Link</span>
+      <button class="nav-item" data-view="connect" onclick="openTab('connect')">
+        <span class="icon">📱</span><span>QR Link</span>
       </button>
-      <button class="menu-btn" data-tab="api" onclick="switchTab('api')">
-        <span class="ico">🔑</span><span>API & Test</span>
+      <button class="nav-item" data-view="api" onclick="openTab('api')">
+        <span class="icon">🔑</span><span>API & Test</span>
       </button>
-      <button class="menu-btn" data-tab="docs" onclick="switchTab('docs')">
-        <span class="ico">💻</span><span>Docs</span>
+      <button class="nav-item" data-view="docs" onclick="openTab('docs')">
+        <span class="icon">💻</span><span>Docs</span>
       </button>
-      <button class="menu-btn" data-tab="workspace" onclick="switchTab('workspace')">
-        <span class="ico">⚙️</span><span>Workspace</span>
+      <button class="nav-item" data-view="workspace" onclick="openTab('workspace')">
+        <span class="icon">⚙️</span><span>Workspace</span>
       </button>
     </nav>
 
-    <!-- 1. HOME SCREEN -->
-    <section id="view-home" class="view-section active">
-      <div class="card" id="quickSetupCard" style="border-color: var(--border-active);">
-        <div class="card-head">
-          <div class="card-title">⚡ Quick Workspace Launch</div>
-          <span class="pill-tag">FULL ACCESS</span>
+    <!-- 1. HOME ANALYTICS VIEW -->
+    <section id="view-home" class="page-view active">
+      <div class="glass-card" id="quickLaunchBanner" style="border-color: var(--border-glow);">
+        <div class="card-top">
+          <div class="card-heading">⚡ Quick Workspace Launch</div>
+          <span class="tag-chip">FULL ACCESS</span>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="text" id="homeUserIdInput" placeholder="Enter Merchant ID / Phone (e.g. 9876543210)" style="flex:1; min-width:200px;" />
-          <button class="btn btn-primary" onclick="launchFromInput('homeUserIdInput')">Connect & Generate Key</button>
+          <input type="text" id="homeUidField" placeholder="Enter Merchant ID / Phone (e.g. 9876543210)" style="flex:1; min-width:200px;" />
+          <button class="btn btn-primary" onclick="startFromField('homeUidField')">Connect & Generate Key</button>
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-box">
-          <div class="kpi-lbl">Messages Sent</div>
-          <div class="kpi-num" id="statSent" style="color:var(--primary);">0</div>
-          <div class="kpi-sub">Firebase Counter Synced</div>
+      <div class="kpi-row">
+        <div class="kpi-tile">
+          <div class="kpi-title">Messages Sent</div>
+          <div class="kpi-value" id="kpiSentCount" style="color:var(--primary);">0</div>
+          <div class="kpi-foot">Live Firebase Counter</div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-lbl">Gateway Status</div>
-          <div class="kpi-num" id="statStatus" style="font-size:1.1rem;">OFFLINE</div>
-          <div class="kpi-sub" id="statNumber">No Device Linked</div>
+        <div class="kpi-tile">
+          <div class="kpi-title">Gateway Status</div>
+          <div class="kpi-value" id="kpiGatewayState" style="font-size:1.12rem;">OFFLINE</div>
+          <div class="kpi-foot" id="kpiLinkedNum">No Device Linked</div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-lbl">Server Latency</div>
-          <div class="kpi-num" id="statPing" style="color:var(--accent);">— ms</div>
-          <div class="kpi-sub">Render Cloud Node</div>
+        <div class="kpi-tile">
+          <div class="kpi-title">Server Latency</div>
+          <div class="kpi-value" id="kpiLatency" style="color:var(--accent);">— ms</div>
+          <div class="kpi-foot">Render Cloud Engine</div>
         </div>
-        <div class="kpi-box">
-          <div class="kpi-lbl">DB Footprint</div>
-          <div class="kpi-num" style="font-size:1.1rem; color:var(--purple);">~150 B</div>
-          <div class="kpi-sub">Zero Log Bloat Mode</div>
+        <div class="kpi-tile">
+          <div class="kpi-title">DB Footprint</div>
+          <div class="kpi-value" style="font-size:1.12rem; color:var(--purple);">~150 B</div>
+          <div class="kpi-foot">Zero Log Bloat Mode</div>
         </div>
       </div>
 
-      <div class="analytics-split">
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">📈 API Delivery Analytics</div>
-            <button class="btn btn-secondary btn-xs" onclick="refreshAll()">↻ Sync</button>
+      <div class="split-grid">
+        <div class="glass-card">
+          <div class="card-top">
+            <div class="card-heading">📈 API Delivery Analytics</div>
+            <button class="btn btn-ghost btn-sm" onclick="syncStatus()">↻ Sync</button>
           </div>
-          <div class="chart-bars" id="chartBars">
-            <div class="bar-col"><div class="bar-fill" style="height:28%;"></div><span class="bar-day">Mon</span></div>
-            <div class="bar-col"><div class="bar-fill" style="height:45%;"></div><span class="bar-day">Tue</span></div>
-            <div class="bar-col"><div class="bar-fill" style="height:38%;"></div><span class="bar-day">Wed</span></div>
-            <div class="bar-col"><div class="bar-fill" style="height:68%;"></div><span class="bar-day">Thu</span></div>
-            <div class="bar-col"><div class="bar-fill" style="height:54%;"></div><span class="bar-day">Fri</span></div>
-            <div class="bar-col"><div class="bar-fill" style="height:82%;"></div><span class="bar-day">Sat</span></div>
-            <div class="bar-col"><div class="bar-fill" id="todayBar" style="height:20%;"></div><span class="bar-day">Today</span></div>
+          <div class="bar-chart">
+            <div class="bar-wrap"><div class="bar-stick" style="height:26%;"></div><span class="bar-lbl">Mon</span></div>
+            <div class="bar-wrap"><div class="bar-stick" style="height:44%;"></div><span class="bar-lbl">Tue</span></div>
+            <div class="bar-wrap"><div class="bar-stick" style="height:36%;"></div><span class="bar-lbl">Wed</span></div>
+            <div class="bar-wrap"><div class="bar-stick" style="height:68%;"></div><span class="bar-lbl">Thu</span></div>
+            <div class="bar-wrap"><div class="bar-stick" style="height:52%;"></div><span class="bar-lbl">Fri</span></div>
+            <div class="bar-wrap"><div class="bar-stick" style="height:80%;"></div><span class="bar-lbl">Sat</span></div>
+            <div class="bar-wrap"><div class="bar-stick" id="liveTodayBar" style="height:18%;"></div><span class="bar-lbl">Today</span></div>
           </div>
           <p style="font-size:0.78rem; color:var(--muted);">लाइव डिलीवरी मीटर: हर सफल API कॉल पर आपका कुल काउंटर सीधे अपडेट होता है।</p>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">🔐 Active API Access</div>
-            <button class="btn btn-primary btn-xs" onclick="switchTab('connect')">Scan QR →</button>
+        <div class="glass-card">
+          <div class="card-top">
+            <div class="card-heading">🔐 Active API Access</div>
+            <button class="btn btn-primary btn-sm" onclick="openTab('connect')">Scan QR →</button>
           </div>
           <label style="font-size:0.72rem; color:var(--muted); font-weight:700; display:block; margin-bottom:5px;">YOUR SECRET API KEY</label>
-          <div class="cred-row">
-            <code id="homeApiKey">wa_live_••••••••••••</code>
-            <button class="btn btn-primary btn-xs" onclick="copyValue(currentApiKey, 'API Key Copied!')">Copy</button>
+          <div class="key-box">
+            <code id="homeKeyPreview">wa_live_••••••••••••</code>
+            <button class="btn btn-primary btn-sm" onclick="copyText(apiKey, 'API Key Copied!')">Copy</button>
           </div>
 
           <label style="font-size:0.72rem; color:var(--muted); font-weight:700; display:block; margin-bottom:5px;">REST POST ENDPOINT</label>
-          <div class="cred-row">
-            <code id="homeEndpoint"></code>
-            <button class="btn btn-secondary btn-xs" onclick="copyValue(ENDPOINT_URL, 'Endpoint Copied!')">Copy</button>
+          <div class="key-box">
+            <code id="homeEndpointPreview"></code>
+            <button class="btn btn-ghost btn-sm" onclick="copyText(SEND_ENDPOINT, 'Endpoint Copied!')">Copy</button>
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
-            <button class="btn btn-secondary" onclick="switchTab('api')">🚀 Test Message</button>
-            <button class="btn btn-secondary" onclick="switchTab('docs')">💻 View Code</button>
+            <button class="btn btn-ghost" onclick="openTab('api')">🚀 Test Message</button>
+            <button class="btn btn-ghost" onclick="openTab('docs')">💻 View Code</button>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">🕒 Recent API Activity (Local Browser Cache)</div>
-          <button class="btn btn-secondary btn-xs" onclick="clearLocalLogs()">Clear</button>
+      <div class="glass-card">
+        <div class="card-top">
+          <div class="card-heading">🕒 Recent API Activity (Local Cache)</div>
+          <button class="btn btn-ghost btn-sm" onclick="wipeLocalLogs()">Clear</button>
         </div>
-        <div id="localLogsList">
+        <div id="activityContainer">
           <p style="font-size:0.8rem; color:var(--muted);">अभी तक कोई टेस्ट मैसेज नहीं भेजा गया है।</p>
         </div>
       </div>
     </section>
 
-    <!-- 2. QR LINK SECTION -->
-    <section id="view-connect" class="view-section">
-      <div class="card" style="max-width:520px; margin:0 auto;">
-        <div class="card-head">
-          <div class="card-title">📱 Link WhatsApp Device</div>
-          <span class="pill-tag">MULTI-DEVICE</span>
+    <!-- 2. QR LINK VIEW -->
+    <section id="view-connect" class="page-view">
+      <div class="glass-card" style="max-width:520px; margin:0 auto;">
+        <div class="card-top">
+          <div class="card-heading">📱 Link WhatsApp Device</div>
+          <span class="tag-chip">MULTI-DEVICE</span>
         </div>
         <p style="font-size:0.82rem; color:var(--muted); line-height:1.5;">
-          अपने फ़ोन में <b>WhatsApp → Linked Devices → Link a Device</b> खोलें और नीचे दिख रहे QR कोड को स्कैन करें।
+          अपने फ़ोन में <b>WhatsApp → Linked Devices → Link a Device</b> खोलें और नीचे दिख रहे QR कोड को स्कैन करें। एक बार लिंक होने के बाद ब्राउज़र बंद करने पर भी API चालू रहेगी।
         </p>
 
-        <div class="qr-stage" id="qrStage">
-          <div class="qr-card-white" id="qrBox">
+        <div class="qr-frame" id="qrFrameBox">
+          <div class="qr-inner-white" id="qrDisplayArea">
             <div style="color:#0f172a; font-size:0.82rem; font-weight:700; text-align:center;">
               पहले अपना Merchant ID डालकर<br><b>Generate QR</b> दबाएँ
             </div>
           </div>
-          <div class="laser" id="qrLaser"></div>
+          <div class="scan-beam" id="scanBeam"></div>
         </div>
 
-        <div class="error-banner" id="qrErrorBanner"></div>
+        <div class="err-alert" id="qrErrAlert"></div>
 
-        <div class="connected-banner" id="connectedBanner">
+        <div class="linked-card" id="linkedCardBox">
           <div style="font-size:2rem; margin-bottom:6px;">✅</div>
           <div style="font-weight:800; color:var(--primary); font-size:1.05rem;">WhatsApp Linked & Active</div>
-          <div id="linkedPhoneDisplay" style="font-size:0.88rem; margin-top:4px; font-weight:600;">+91 XXXXXXXXXX</div>
+          <div id="connectedPhoneLabel" style="font-size:0.88rem; margin-top:4px; font-weight:600;">+91 XXXXXXXXXX</div>
           <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">24×7 Cloud API Gateway Ready</div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:14px;">
-          <button class="btn btn-primary" onclick="initInstance(true)">⚡ Generate QR</button>
-          <button class="btn btn-secondary" onclick="refreshAll()">↻ Refresh</button>
-          <button class="btn btn-danger" onclick="logoutDevice()">Disconnect</button>
+          <button class="btn btn-primary" onclick="bootInstance(true)">⚡ Generate QR</button>
+          <button class="btn btn-ghost" onclick="syncStatus()">↻ Refresh</button>
+          <button class="btn btn-danger" onclick="disconnectDevice()">Disconnect</button>
         </div>
       </div>
     </section>
 
-    <!-- 3. API & TESTER -->
-    <section id="view-api" class="view-section">
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">🔑 API Credentials Management</div>
-          <span class="pill-tag">REST v1</span>
+    <!-- 3. API & SANDBOX VIEW -->
+    <section id="view-api" class="page-view">
+      <div class="glass-card">
+        <div class="card-top">
+          <div class="card-heading">🔑 API Credentials Management</div>
+          <span class="tag-chip">REST v1</span>
         </div>
 
         <label style="font-size:0.74rem; color:var(--muted); font-weight:700; display:block; margin-bottom:6px;">SECRET API KEY (Header: x-api-key)</label>
-        <div class="cred-row">
-          <code id="apiSecretField">wa_live_••••••••••••••••••••••••</code>
-          <button class="btn btn-secondary btn-xs" onclick="toggleKeyMask()" id="maskBtn">Show</button>
-          <button class="btn btn-primary btn-xs" onclick="copyValue(currentApiKey, 'API Key Copied!')">Copy</button>
-          <button class="btn btn-danger btn-xs" onclick="regenerateKey()">Reset</button>
+        <div class="key-box">
+          <code id="secretKeyBox">wa_live_••••••••••••••••••••••••</code>
+          <button class="btn btn-ghost btn-sm" onclick="toggleRevealKey()" id="revealBtn">Show</button>
+          <button class="btn btn-primary btn-sm" onclick="copyText(apiKey, 'API Key Copied!')">Copy</button>
+          <button class="btn btn-danger btn-sm" onclick="resetApiKey()">Reset</button>
         </div>
 
         <label style="font-size:0.74rem; color:var(--muted); font-weight:700; display:block; margin-bottom:6px;">POST ENDPOINT URL</label>
-        <div class="cred-row">
-          <code id="apiEndpointField"></code>
-          <button class="btn btn-secondary btn-xs" onclick="copyValue(ENDPOINT_URL, 'Endpoint Copied!')">Copy</button>
+        <div class="key-box">
+          <code id="endpointUrlBox"></code>
+          <button class="btn btn-ghost btn-sm" onclick="copyText(SEND_ENDPOINT, 'Endpoint Copied!')">Copy</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">🚀 Live API Sandbox Tester</div>
+      <div class="glass-card">
+        <div class="card-top">
+          <div class="card-heading">🚀 Live API Sandbox Tester</div>
         </div>
         <div style="display:grid; gap:10px; margin-bottom:12px;">
-          <input type="text" id="sandboxPhone" placeholder="Receiver Number with Country Code (e.g. 919876543210)" />
-          <textarea id="sandboxMsg" rows="3" placeholder="Enter WhatsApp message text..."></textarea>
+          <input type="text" id="testToPhone" placeholder="Receiver Number with Country Code (e.g. 919876543210)" />
+          <textarea id="testBodyMsg" rows="3" placeholder="Enter WhatsApp message text..."></textarea>
         </div>
-        <button class="btn btn-primary" style="width:100%;" onclick="sendSandboxMessage()">Send Live WhatsApp Message</button>
-        <pre id="sandboxOutput" style="display:none; margin-top:14px; color:#4ade80;"></pre>
+        <button class="btn btn-primary" style="width:100%;" onclick="dispatchTestMsg()">Send Live WhatsApp Message</button>
+        <pre id="testTerminalOut" style="display:none; margin-top:14px; color:#4ade80;"></pre>
       </div>
     </section>
 
-    <!-- 4. DOCS -->
-    <section id="view-docs" class="view-section">
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">💻 Developer Integration Snippets</div>
-          <button class="btn btn-primary btn-xs" onclick="copyActiveSnippet()">Copy Code</button>
+    <!-- 4. INTEGRATION DOCS VIEW -->
+    <section id="view-docs" class="page-view">
+      <div class="glass-card">
+        <div class="card-top">
+          <div class="card-heading">💻 Developer Integration Snippets</div>
+          <button class="btn btn-primary btn-sm" onclick="copyDocCode()">Copy Code</button>
         </div>
-        <div class="tabs-row">
-          <div class="code-tab active" onclick="selectSnippet('js', this)">JavaScript</div>
-          <div class="code-tab" onclick="selectSnippet('curl', this)">cURL</div>
-          <div class="code-tab" onclick="selectSnippet('php', this)">PHP</div>
-          <div class="code-tab" onclick="selectSnippet('python', this)">Python</div>
-          <div class="code-tab" onclick="selectSnippet('android', this)">Android (Java)</div>
+        <div class="doc-tabs">
+          <div class="doc-tab active" onclick="chooseDocLang('js', this)">JavaScript</div>
+          <div class="doc-tab" onclick="chooseDocLang('curl', this)">cURL</div>
+          <div class="doc-tab" onclick="chooseDocLang('php', this)">PHP</div>
+          <div class="doc-tab" onclick="chooseDocLang('python', this)">Python</div>
+          <div class="doc-tab" onclick="chooseDocLang('android', this)">Android (Java)</div>
         </div>
-        <pre id="docCodeBox"></pre>
+        <pre id="snippetDisplay"></pre>
       </div>
     </section>
 
-    <!-- 5. WORKSPACE -->
-    <section id="view-workspace" class="view-section">
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">⚙️ Workspace & Custom User Control</div>
-          <span class="pill-tag">ADMIN ACCESS</span>
+    <!-- 5. WORKSPACE VIEW -->
+    <section id="view-workspace" class="page-view">
+      <div class="glass-card">
+        <div class="card-top">
+          <div class="card-heading">⚙️ Workspace & Custom User Control</div>
+          <span class="tag-chip">ADMIN ACCESS</span>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-          <input type="text" id="wsUserIdInput" placeholder="Enter Customer ID / Mobile (e.g. 919876543210)" style="flex:1; min-width:220px;" />
-          <button class="btn btn-primary" onclick="launchFromInput('wsUserIdInput')">Switch / Create User</button>
+          <input type="text" id="wsUidField" placeholder="Enter Customer ID / Mobile (e.g. 919876543210)" style="flex:1; min-width:220px;" />
+          <button class="btn btn-primary" onclick="startFromField('wsUidField')">Switch / Create User</button>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-          <button class="btn btn-secondary" onclick="pingServer()">📡 Check Render Server Ping</button>
-          <button class="btn btn-secondary" onclick="clearLocalLogs()">🧹 Clear Local Logs</button>
-          <button class="btn btn-danger" onclick="resetWorkspaceLocal()">🚪 Exit Current Workspace</button>
+          <button class="btn btn-ghost" onclick="checkServerPing()">📡 Check Render Server Ping</button>
+          <button class="btn btn-ghost" onclick="wipeLocalLogs()">🧹 Clear Local Logs</button>
+          <button class="btn btn-danger" onclick="exitWorkspace()">🚪 Exit Current Workspace</button>
         </div>
       </div>
     </section>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast-pop" id="toastPop"></div>
 
   <script>
-    const API_BASE_URL = "https://whatsapp-api-saas-platform.onrender.com";
-    const ENDPOINT_URL = `${API_BASE_URL}/api/v1/send-message`;
+    const BACKEND_URL = "https://whatsapp-api-saas-platform.onrender.com";
+    const SEND_ENDPOINT = BACKEND_URL + "/api/v1/send-message";
 
-    let currentUserId = localStorage.getItem('wa_saas_uid') || '';
-    let currentApiKey = '';
-    let isKeyVisible = false;
-    let pollTimer = null;
-    let currentLang = 'js';
+    let userId = localStorage.getItem('wa_saas_uid') || '';
+    let apiKey = '';
+    let revealKey = false;
+    let statusPoller = null;
+    let activeLang = 'js';
 
-    document.getElementById('homeEndpoint').innerText = ENDPOINT_URL;
-    document.getElementById('apiEndpointField').innerText = ENDPOINT_URL;
+    document.getElementById('homeEndpointPreview').innerText = SEND_ENDPOINT;
+    document.getElementById('endpointUrlBox').innerText = SEND_ENDPOINT;
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.innerText = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+    function notify(msg) {
+      const el = document.getElementById('toastPop');
+      el.innerText = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    function copyValue(val, label) {
-      if (!val) return showToast("पहले Workspace Connect करें");
+    function copyText(val, label) {
+      if (!val) return notify("पहले Workspace Connect करें");
       navigator.clipboard.writeText(val);
-      showToast(label);
+      notify(label);
     }
 
-    function switchTab(tabName) {
-      document.querySelectorAll('.menu-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
+    function openTab(viewName) {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
       });
-      document.querySelectorAll('.view-section').forEach(sec => {
-        sec.classList.toggle('active', sec.id === `view-${tabName}`);
+      document.querySelectorAll('.page-view').forEach(sec => {
+        sec.classList.toggle('active', sec.id === 'view-' + viewName);
       });
     }
 
-    function launchFromInput(inputId) {
-      const val = document.getElementById(inputId).value.trim();
-      if (!val) return showToast("कृपया Merchant ID या Mobile नंबर डालें");
-      currentUserId = val;
+    function startFromField(fieldId) {
+      const val = document.getElementById(fieldId).value.trim();
+      if (!val) return notify("कृपया Merchant ID या Mobile नंबर डालें");
+      userId = val;
       localStorage.setItem('wa_saas_uid', val);
-      syncUserInputs();
-      initInstance(false);
-      switchTab('connect');
+      refreshUidUI();
+      bootInstance(false);
+      openTab('connect');
     }
 
-    function syncUserInputs() {
-      document.getElementById('headerUid').innerText = currentUserId || 'Not Set';
-      document.getElementById('homeUserIdInput').value = currentUserId;
-      document.getElementById('wsUserIdInput').value = currentUserId;
-      document.getElementById('quickSetupCard').style.display = currentUserId ? 'none' : 'block';
+    function refreshUidUI() {
+      document.getElementById('topUidLabel').innerText = userId || 'Not Set';
+      document.getElementById('homeUidField').value = userId;
+      document.getElementById('wsUidField').value = userId;
+      document.getElementById('quickLaunchBanner').style.display = userId ? 'none' : 'block';
     }
 
-    async function initInstance(forceReset = false) {
-      if (!currentUserId) {
-        switchTab('workspace');
-        return showToast("पहले Merchant ID दर्ज करें");
+    async function bootInstance(forceReset) {
+      if (!userId) {
+        openTab('workspace');
+        return notify("पहले Merchant ID दर्ज करें");
       }
 
-      document.getElementById('qrErrorBanner').style.display = 'none';
-      document.getElementById('qrStage').style.display = 'flex';
-      document.getElementById('connectedBanner').style.display = 'none';
-      document.getElementById('qrBox').innerHTML = `<div style="color:#0f172a;font-size:0.82rem;font-weight:700;text-align:center;">Booting WhatsApp Engine...<br><span style="font-weight:500;color:#475569;">15-25 सेकंड प्रतीक्षा करें</span></div>`;
+      document.getElementById('qrErrAlert').style.display = 'none';
+      document.getElementById('qrFrameBox').style.display = 'flex';
+      document.getElementById('linkedCardBox').style.display = 'none';
+      document.getElementById('qrDisplayArea').innerHTML = '<div style="color:#0f172a;font-size:0.82rem;font-weight:700;text-align:center;">Booting WhatsApp Engine...<br><span style="font-weight:500;color:#475569;">15-25 सेकंड प्रतीक्षा करें</span></div>';
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/instance/init`, {
+        const res = await fetch(BACKEND_URL + '/api/instance/init', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: currentUserId, forceReset })
+          body: JSON.stringify({ userId: userId, forceReset: Boolean(forceReset) })
         });
         const data = await res.json();
         if (data.apiKey) {
-          currentApiKey = data.apiKey;
-          updateKeyDisplays();
+          apiKey = data.apiKey;
+          updateKeyUI();
         }
-        startPolling();
+        beginPolling();
       } catch (e) {
-        showToast("Server से संपर्क नहीं हो पाया");
+        notify("Server से संपर्क नहीं हो पाया");
       }
     }
 
-    function startPolling() {
-      if (pollTimer) clearInterval(pollTimer);
-      refreshAll();
-      pollTimer = setInterval(refreshAll, 3500);
+    function beginPolling() {
+      if (statusPoller) clearInterval(statusPoller);
+      syncStatus();
+      statusPoller = setInterval(syncStatus, 3500);
     }
 
-    async function refreshAll() {
-      if (!currentUserId) return;
+    async function syncStatus() {
+      if (!userId) return;
       const t0 = performance.now();
       try {
-        const res = await fetch(`${API_BASE_URL}/api/instance/status/${encodeURIComponent(currentUserId)}`);
+        const res = await fetch(BACKEND_URL + '/api/instance/status/' + encodeURIComponent(userId));
         const data = await res.json();
         const ping = Math.round(performance.now() - t0);
 
-        document.getElementById('statPing').innerText = `${ping} ms`;
-        document.getElementById('statusText').innerText = data.status;
-        document.getElementById('statStatus').innerText = data.status;
+        document.getElementById('kpiLatency').innerText = ping + ' ms';
+        document.getElementById('connStatusLabel').innerText = data.status;
+        document.getElementById('kpiGatewayState').innerText = data.status;
 
-        const sentCount = data.messagesSent || 0;
-        document.getElementById('statSent').innerText = sentCount;
-        const barHeight = Math.min(100, Math.max(15, sentCount * 5));
-        document.getElementById('todayBar').style.height = `${barHeight}%`;
+        const sent = data.messagesSent || 0;
+        document.getElementById('kpiSentCount').innerText = sent;
+        const barH = Math.min(100, Math.max(15, sent * 5));
+        document.getElementById('liveTodayBar').style.height = barH + '%';
 
-        const badge = document.getElementById('statusBadge');
-        badge.className = 'status-badge';
+        const badge = document.getElementById('connBadge');
+        badge.className = 'conn-badge';
 
         if (data.apiKey) {
-          currentApiKey = data.apiKey;
-          updateKeyDisplays();
+          apiKey = data.apiKey;
+          updateKeyUI();
         }
 
-        const errBox = document.getElementById('qrErrorBanner');
+        const errBox = document.getElementById('qrErrAlert');
         if (data.error) {
           errBox.style.display = 'block';
-          errBox.innerText = `Error: ${data.error}`;
+          errBox.innerText = 'Error: ' + data.error;
         } else {
           errBox.style.display = 'none';
         }
 
-        const qrStage = document.getElementById('qrStage');
-        const qrBox = document.getElementById('qrBox');
-        const qrLaser = document.getElementById('qrLaser');
-        const banner = document.getElementById('connectedBanner');
+        const frame = document.getElementById('qrFrameBox');
+        const area = document.getElementById('qrDisplayArea');
+        const beam = document.getElementById('scanBeam');
+        const linked = document.getElementById('linkedCardBox');
 
         if (data.status === 'CONNECTED') {
           badge.classList.add('connected');
-          qrStage.style.display = 'none';
-          qrLaser.style.display = 'none';
-          banner.style.display = 'block';
-          const numText = data.connectedNumber ? `+${data.connectedNumber}` : 'Linked Device';
-          document.getElementById('linkedPhoneDisplay').innerText = numText;
-          document.getElementById('statNumber').innerText = numText;
-          if (pollTimer) clearInterval(pollTimer);
+          frame.style.display = 'none';
+          beam.style.display = 'none';
+          linked.style.display = 'block';
+          const numText = data.connectedNumber ? ('+' + data.connectedNumber) : 'Linked Device';
+          document.getElementById('connectedPhoneLabel').innerText = numText;
+          document.getElementById('kpiLinkedNum').innerText = numText;
+          if (statusPoller) clearInterval(statusPoller);
         } else if (data.qr) {
           badge.classList.add('qr');
-          qrStage.style.display = 'flex';
-          banner.style.display = 'none';
-          qrLaser.style.display = 'block';
-          qrBox.innerHTML = `<img src="${data.qr}" alt="WhatsApp QR" />`;
-          document.getElementById('statNumber').innerText = 'Awaiting QR Scan';
+          frame.style.display = 'flex';
+          linked.style.display = 'none';
+          beam.style.display = 'block';
+          area.innerHTML = '<img src="' + data.qr + '" alt="WhatsApp QR" />';
+          document.getElementById('kpiLinkedNum').innerText = 'Awaiting QR Scan';
         } else {
-          qrStage.style.display = 'flex';
-          banner.style.display = 'none';
-          qrLaser.style.display = 'none';
-          qrBox.innerHTML = `<div style="color:#0f172a;font-size:0.82rem;font-weight:700;text-align:center;">Status: ${data.status}<br><span style="font-weight:500;color:#475569;">Generate QR दबाएँ</span></div>`;
+          frame.style.display = 'flex';
+          linked.style.display = 'none';
+          beam.style.display = 'none';
+          area.innerHTML = '<div style="color:#0f172a;font-size:0.82rem;font-weight:700;text-align:center;">Status: ' + data.status + '<br><span style="font-weight:500;color:#475569;">Generate QR दबाएँ</span></div>';
         }
       } catch (e) {
-        document.getElementById('statPing').innerText = 'Offline';
+        document.getElementById('kpiLatency').innerText = 'Offline';
       }
     }
 
-    function updateKeyDisplays() {
-      const masked = currentApiKey
-        ? currentApiKey.slice(0, 10) + '••••••••••••••••'
+    function updateKeyUI() {
+      const masked = apiKey
+        ? apiKey.slice(0, 10) + '••••••••••••••••'
         : 'wa_live_••••••••••••••••';
-      document.getElementById('homeApiKey').innerText = masked;
-      document.getElementById('apiSecretField').innerText = isKeyVisible ? currentApiKey : masked;
-      renderDocs();
+      document.getElementById('homeKeyPreview').innerText = masked;
+      document.getElementById('secretKeyBox').innerText = revealKey ? apiKey : masked;
+      renderSnippetCode();
     }
 
-    function toggleKeyMask() {
-      isKeyVisible = !isKeyVisible;
-      document.getElementById('maskBtn').innerText = isKeyVisible ? 'Hide' : 'Show';
-      updateKeyDisplays();
+    function toggleRevealKey() {
+      revealKey = !revealKey;
+      document.getElementById('revealBtn').innerText = revealKey ? 'Hide' : 'Show';
+      updateKeyUI();
     }
 
-    async function regenerateKey() {
-      if (!currentUserId) return showToast("पहले Workspace Connect करें");
-      const res = await fetch(`${API_BASE_URL}/api/instance/regenerate-key`, {
+    async function resetApiKey() {
+      if (!userId) return notify("पहले Workspace Connect करें");
+      const res = await fetch(BACKEND_URL + '/api/instance/regenerate-key', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: currentUserId })
+        body: JSON.stringify({ userId: userId })
       });
       const data = await res.json();
       if (data.apiKey) {
-        currentApiKey = data.apiKey;
-        isKeyVisible = true;
-        document.getElementById('maskBtn').innerText = 'Hide';
-        updateKeyDisplays();
-        showToast("नई API Key जनरेट हो गई!");
+        apiKey = data.apiKey;
+        revealKey = true;
+        document.getElementById('revealBtn').innerText = 'Hide';
+        updateKeyUI();
+        notify("नई API Key जनरेट हो गई!");
       }
     }
 
-    async function logoutDevice() {
-      if (!currentUserId) return;
-      await fetch(`${API_BASE_URL}/api/instance/logout`, {
+    async function disconnectDevice() {
+      if (!userId) return;
+      await fetch(BACKEND_URL + '/api/instance/logout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: currentUserId })
+        body: JSON.stringify({ userId: userId })
       });
-      showToast("WhatsApp Disconnected");
-      refreshAll();
+      notify("WhatsApp Disconnected");
+      syncStatus();
     }
 
-    async function sendSandboxMessage() {
-      const phone = document.getElementById('sandboxPhone').value.trim();
-      const message = document.getElementById('sandboxMsg').value.trim();
-      const out = document.getElementById('sandboxOutput');
+    async function dispatchTestMsg() {
+      const phone = document.getElementById('testToPhone').value.trim();
+      const message = document.getElementById('testBodyMsg').value.trim();
+      const out = document.getElementById('testTerminalOut');
 
-      if (!currentApiKey || !phone || !message) {
-        return showToast("API Key, Phone और Message भरें");
-      }
+      if (!apiKey) return notify("पहले API Key जनरेट करें");
+      if (!phone) return notify("कृपया Receiver Number डालें");
+      if (!message) return notify("कृपया Message लिखें");
 
       out.style.display = 'block';
       out.style.color = '#38bdf8';
       out.innerText = 'Sending POST request...';
 
       try {
-        const res = await fetch(ENDPOINT_URL, {
+        const res = await fetch(SEND_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-api-key': currentApiKey
+            'x-api-key': apiKey
           },
-          body: JSON.stringify({ phone, message })
+          body: JSON.stringify({ phone: phone, message: message })
         });
         const data = await res.json();
         out.style.color = data.success ? '#4ade80' : '#f87171';
         out.innerText = JSON.stringify(data, null, 2);
 
-        saveLocalLog(phone, data.success ? 'SENT' : 'FAILED');
+        recordLocalLog(phone, data.success ? 'SENT' : 'FAILED');
         if (data.success) {
-          showToast("✓ Message Sent!");
-          refreshAll();
+          notify("✓ Message Sent!");
+          syncStatus();
         }
       } catch (err) {
         out.style.color = '#f87171';
@@ -700,71 +999,69 @@
       }
     }
 
-    function saveLocalLog(phone, status) {
+    function recordLocalLog(phone, status) {
       const logs = JSON.parse(localStorage.getItem('wa_local_logs') || '[]');
       logs.unshift({
-        phone,
-        status,
+        phone: phone,
+        status: status,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       localStorage.setItem('wa_local_logs', JSON.stringify(logs.slice(0, 10)));
-      renderLocalLogs();
+      drawLocalLogs();
     }
 
-    function renderLocalLogs() {
+    function drawLocalLogs() {
       const logs = JSON.parse(localStorage.getItem('wa_local_logs') || '[]');
-      const box = document.getElementById('localLogsList');
+      const box = document.getElementById('activityContainer');
       if (logs.length === 0) {
-        box.innerHTML = `<p style="font-size:0.8rem; color:var(--muted);">अभी तक कोई टेस्ट मैसेज नहीं भेजा गया है।</p>`;
+        box.innerHTML = '<p style="font-size:0.8rem; color:var(--muted);">अभी तक कोई टेस्ट मैसेज नहीं भेजा गया है।</p>';
         return;
       }
-      box.innerHTML = logs.map(l => `
-        <div class="log-item">
-          <div><b>+${l.phone}</b> <span style="color:var(--muted); margin-left:6px;">${l.time}</span></div>
-          <span style="font-weight:800; color:${l.status === 'SENT' ? 'var(--primary)' : 'var(--danger)'};">${l.status}</span>
-        </div>
-      `).join('');
+      box.innerHTML = logs.map(l => {
+        const clr = l.status === 'SENT' ? 'var(--primary)' : 'var(--danger)';
+        return '<div class="activity-row"><div><b>+' + l.phone + '</b> <span style="color:var(--muted); margin-left:6px;">' + l.time + '</span></div><span style="font-weight:800; color:' + clr + ';">' + l.status + '</span></div>';
+      }).join('');
     }
 
-    function clearLocalLogs() {
+    function wipeLocalLogs() {
       localStorage.removeItem('wa_local_logs');
-      renderLocalLogs();
-      showToast("Local Logs Cleared");
+      drawLocalLogs();
+      notify("Local Logs Cleared");
     }
 
-    function resetWorkspaceLocal() {
+    function exitWorkspace() {
       localStorage.removeItem('wa_saas_uid');
-      currentUserId = '';
-      currentApiKey = '';
-      syncUserInputs();
-      updateKeyDisplays();
-      showToast("Workspace Exited");
-      switchTab('home');
+      userId = '';
+      apiKey = '';
+      refreshUidUI();
+      updateKeyUI();
+      notify("Workspace Exited");
+      openTab('home');
     }
 
-    async function pingServer() {
+    async function checkServerPing() {
       const t0 = performance.now();
       try {
-        await fetch(API_BASE_URL);
+        await fetch(BACKEND_URL);
         const ms = Math.round(performance.now() - t0);
-        document.getElementById('statPing').innerText = `${ms} ms`;
-        showToast(`Render Server Active (${ms} ms)`);
+        document.getElementById('kpiLatency').innerText = ms + ' ms';
+        notify('Render Server Active (' + ms + ' ms)');
       } catch (e) {
-        showToast("Server Ping Failed");
+        notify("Server Ping Failed");
       }
     }
 
-    function selectSnippet(lang, el) {
-      currentLang = lang;
-      document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+    function chooseDocLang(lang, el) {
+      activeLang = lang;
+      document.querySelectorAll('.doc-tab').forEach(t => t.classList.remove('active'));
       el.classList.add('active');
-      renderDocs();
+      renderSnippetCode();
     }
 
-    function renderDocs() {
-      const key = currentApiKey || 'YOUR_API_KEY';
+    function renderSnippetCode() {
+      const key = apiKey || 'YOUR_API_KEY';
       const map = {
-        js: `fetch("${ENDPOINT_URL}", {
+        js: `fetch("${SEND_ENDPOINT}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -777,52 +1074,7 @@
 })
 .then(r => r.json())
 .then(console.log);`,
-        curl: `curl -X POST "${ENDPOINT_URL}" \\
+        curl: `curl -X POST "${SEND_ENDPOINT}" \\
   -H "Content-Type: application/json" \\
   -H "x-api-key: ${key}" \\
-  -d '{"phone": "919876543210", "message": "Hello from cURL!"}'`,
-        php: `<?php
-$ch = curl_init("${ENDPOINT_URL}");
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-  "Content-Type: application/json",
-  "x-api-key: ${key}"
-]);
-curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
-  "phone" => "919876543210",
-  "message" => "Hello from PHP!"
-]));
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-$response = curl_exec($ch);
-echo $response;`,
-        python: `import requests
-
-res = requests.post(
-  "${ENDPOINT_URL}",
-  headers={"x-api-key": "${key}"},
-  json={"phone": "919876543210", "message": "Hello from Python!"}
-)
-print(res.json())`,
-        android: `OkHttpClient client = new OkHttpClient();
-String json = "{\\"phone\\":\\"919876543210\\",\\"message\\":\\"Hello from Android!\\"}";
-RequestBody body = RequestBody.create(json, MediaType.get("application/json"));
-Request req = new Request.Builder()
-    .url("${ENDPOINT_URL}")
-    .addHeader("x-api-key", "${key}")
-    .post(body).build();
-client.newCall(req).enqueue(...);`
-      };
-      document.getElementById('docCodeBox').innerText = map[currentLang];
-    }
-
-    function copyActiveSnippet() {
-      navigator.clipboard.writeText(document.getElementById('docCodeBox').innerText);
-      showToast("Code Copied!");
-    }
-
-    syncUserInputs();
-    renderLocalLogs();
-    renderDocs();
-    if (currentUserId) refreshAll();
-  </script>
-</body>
-</html>
+  -d '{"phone": "919
