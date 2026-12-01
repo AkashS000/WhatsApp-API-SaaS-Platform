@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WAAPI Cloud — Enterprise WhatsApp Gateway</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #05080f;
+      --bg-glow-1: rgba(37, 211, 102, 0.14);
+      --bg-glow-2: rgba(56, 189, 248, 0.12);
+      --glass: rgba(15, 23, 42, 0.65);
+      --glass-strong: rgba(15, 23, 42, 0.85);
+      --border: rgba(255, 255, 255, 0.09);
+      --primary: #25D366;
+      --primary-dark: #16a34a;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none;
+    }
+    *::-webkit-scrollbar { display: none; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--bg-glow-1), transparent 42%),
+        radial-gradient(circle at 88% 20%, var(--bg-glow-2), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.08), transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px);
+      overflow-x: hidden;
+    }
+
+    .wrapper { max-width: 1180px; margin: 0 auto; }
+
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px; background: var(--glass-strong);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 18px;
+      margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .logo-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #059669);
+      display: grid; place-items: center; color: #03150a; font-weight: 900;
+      box-shadow: 0 0 20px rgba(37, 211, 102, 0.4);
+    }
+    .logo span { color: var(--primary); }
+
+    .status-pill {
+      display: flex; align-items: center; gap: 8px; padding: 6px 14px;
+      border-radius: 99px; font-size: 0.76rem; font-weight: 700;
+      letter-spacing: 0.04em; background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border); text-transform: uppercase;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .status-pill.connected { background: rgba(37, 211, 102, 0.14); border-color: rgba(37, 211, 102, 0.45); color: var(--primary); }
+    .status-pill.connected .status-dot { background: var(--primary); box-shadow: 0 0 10px var(--primary); animation: pulse 1.6s infinite; }
+    .status-pill.qr { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: var(--accent); }
+    .status-pill.qr .status-dot { background: var(--accent); animation: pulse 1.2s infinite; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+    .workspace-bar {
+      background: var(--glass); backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 18px 20px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .workspace-title { flex: 1 1 260px; }
+    .workspace-title h1 { font-size: 1.05rem; font-weight: 700; margin-bottom: 3px; }
+    .workspace-title p { font-size: 0.8rem; color: var(--muted); }
+    .workspace-form { display: flex; gap: 10px; flex: 1 1 340px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    @media (max-width: 680px) { .stats-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--glass); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.2rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 1.1rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    }
+
+    .main-grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border); border-radius: 22px;
+      padding: 22px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .step-badge { background: rgba(37, 211, 102, 0.15); color: var(--primary); font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+    .desc { font-size: 0.83rem; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+
+    input, textarea {
+      width: 100%; background: rgba(4, 7, 15, 0.65); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 0.88rem;
+      outline: none; transition: 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.14); }
+
+    .btn {
+      padding: 12px 18px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #03160b; box-shadow: 0 6px 22px rgba(37, 211, 102, 0.3); }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.11); }
+    .btn-danger { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.22); }
+
+    .qr-wrapper {
+      position: relative; width: 244px; height: 244px; margin: 16px auto 20px; padding: 14px;
+      border-radius: 22px; background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center;
+    }
+    .qr-inner {
+      width: 100%; height: 100%; background: #ffffff; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; padding: 10px;
+    }
+    .qr-inner img { width: 100%; height: 100%; object-fit: contain; }
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      box-shadow: 0 0 12px var(--primary); animation: scanAnim 2.4s ease-in-out infinite; display: none;
+    }
+    @keyframes scanAnim { 0%, 100% { top: 8%; } 50% { top: 90%; } }
+    .qr-msg { color: #0f172a; font-size: 0.82rem; font-weight: 700; text-align: center; line-height: 1.45; padding: 12px; }
+
+    .device-connected-box {
+      display: none; background: linear-gradient(145deg, rgba(37, 211, 102, 0.14), rgba(16, 185, 129, 0.05));
+      border: 1px solid rgba(37, 211, 102, 0.35); border-radius: 16px;
+      padding: 20px; text-align: center; margin: 14px 0 18px;
+    }
+    .device-avatar {
+      width: 54px; height: 54px; border-radius: 50%; background: var(--primary); color: #03150a;
+      font-size: 1.5rem; font-weight: 800; display: grid; place-items: center;
+      margin: 0 auto 10px; box-shadow: 0 0 24px rgba(37, 211, 102, 0.45);
+    }
+
+    .cred-group { margin-bottom: 14px; }
+    .cred-label { font-size: 0.73rem; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+    .cred-bar {
+      display: flex; align-items: center; gap: 8px; background: rgba(3, 6, 14, 0.75);
+      border: 1px solid var(--border); padding: 8px 10px 8px 14px; border-radius: 12px;
+    }
+    .cred-bar code { flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 0.81rem; color: var(--accent); overflow-x: auto; white-space: nowrap; }
+    .btn-xs { padding: 7px 12px; font-size: 0.75rem; border-radius: 8px; }
+
+    .lang-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .lang-tab {
+      padding: 7px 13px; border-radius: 9px; font-size: 0.77rem; font-weight: 600;
+      color: var(--muted); background: rgba(255, 255, 255, 0.04); border: 1px solid transparent;
+      cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .lang-tab.active { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+
+    .code-container { position: relative; background: #03060d; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .code-topbar {
+      display: flex; justify-content: space-between; align-items: center; padding: 8px 14px;
+      background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); font-size: 0.74rem; color: var(--muted);
+    }
+    pre { padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.6; color: #e2e8f0; overflow-x: auto; }
+
+    .terminal-out {
+      margin-top: 12px; background: #02040a; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #4ade80;
+      display: none; white-space: pre-wrap; word-break: break-all;
+    }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px); color: #fff;
+      padding: 11px 20px; border-radius: 99px; font-size: 0.84rem; font-weight: 600;
+      border: 1px solid var(--primary); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <nav class="navbar">
+      <div class="logo">
+        <div class="logo-icon">W</div>
+        <div>WA<span>API</span> Cloud</div>
+      </div>
+      <div id="statusPill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">OFFLINE</span>
+      </div>
+    </nav>
+
+    <div class="workspace-bar">
+      <div class="workspace-title">
+        <h1>Developer Instance Workspace</h1>
+        <p>Enter your Mobile Number or Merchant ID to launch your dedicated WhatsApp gateway.</p>
+      </div>
+      <div class="workspace-form">
+        <input type="text" id="userIdInput" placeholder="Merchant ID / Phone (e.g. 9876543210)" />
+        <button class="btn btn-primary" style="white-space:nowrap;" onclick="initSession()">⚡ Launch</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Session Status</div>
+          <div class="stat-val" id="kpiStatus">Not Linked</div>
+        </div>
+        <div class="stat-icon">📡</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Linked Account</div>
+          <div class="stat-val" id="kpiNumber">—</div>
+        </div>
+        <div class="stat-icon">📱</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Messages Sent</div>
+          <div class="stat-val" id="kpiSent" style="color:var(--primary);">0</div>
+        </div>
+        <div class="stat-icon">🚀</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">STEP 1</span> Link WhatsApp</div>
+        </div>
+        <p class="desc">Open <b>WhatsApp → Linked Devices → Link a Device</b> on your phone and scan the QR code below.</p>
+
+        <div class="qr-wrapper" id="qrWrapper">
+          <div class="qr-inner" id="qrContainer">
+            <div class="qr-msg">Enter Merchant ID above and<br>click <b>⚡ Launch</b></div>
+          </div>
+          <div class="scan-line" id="scanLine"></div>
+        </div>
+
+        <div class="device-connected-box" id="connectedBox">
+          <div class="device-avatar">✓</div>
+          <div style="font-weight:800; font-size:1rem; color:var(--primary);">WhatsApp Connected</div>
+          <div style="font-size:0.84rem; color:var(--text); margin-top:4px;" id="waNumberText">+91 XXXXXXXXXX</div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">Ready to send automated API messages</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn btn-secondary" onclick="checkStatus()">↻ Refresh</button>
+          <button class="btn btn-danger" onclick="logoutInstance()">Disconnect</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">STEP 2</span> API Credentials & Integration</div>
+        </div>
+        <p class="desc">Use these credentials in your website, POS system, or Android app to send automated WhatsApp messages.</p>
+
+        <div class="cred-group">
+          <span class="cred-label">Secret API Key (Header: x-api-key)</span>
+          <div class="cred-bar">
+            <code id="apiKeyDisplay">wa_live_••••••••••••••••••••••••</code>
+            <button class="btn btn-primary btn-xs" onclick="copyText(currentApiKey, 'API Key Copied!')">Copy</button>
+            <button class="btn btn-secondary btn-xs" onclick="regenKey()">Reset</button>
+          </div>
+        </div>
+
+        <div class="cred-group">
+          <span class="cred-label">REST API Endpoint (POST)</span>
+          <div class="cred-bar">
+            <code id="endpointDisplay"></code>
+            <button class="btn btn-secondary btn-xs" onclick="copyText(ENDPOINT_URL, 'Endpoint URL Copied!')">Copy</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">SANDBOX</span> Live Message Tester</div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:10px;">
+          <input type="text" id="testPhone" placeholder="Receiver Mobile Number (e.g. 919876543210)" />
+          <textarea id="testMsg" rows="2" placeholder="Type test message (e.g. Hello! Your invoice #409 is ready.)"></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="sendTestMessage()">🚀 Send Test API Request</button>
+
+        <pre class="terminal-out" id="apiResponseBox"></pre>
+
+        <hr class="divider" />
+
+        <div class="card-header">
+          <div class="card-title"><span class="step-badge">DOCS</span> Quick Integration Code</div>
+        </div>
+
+        <div class="lang-tabs">
+          <div class="lang-tab active" onclick="switchLang('js', this)">JavaScript</div>
+          <div class="lang-tab" onclick="switchLang('curl', this)">cURL</div>
+          <div class="lang-tab" onclick="switchLang('php', this)">PHP</div>
+          <div class="lang-tab" onclick="switchLang('python', this)">Python</div>
+          <div class="lang-tab" onclick="switchLang('android', this)">Android (Java)</div>
+        </div>
+
+        <div class="code-container">
+          <div class="code-topbar">
+            <span id="codeLangLabel">JavaScript (Fetch API)</span>
+            <button class="btn btn-secondary btn-xs" onclick="copySnippet()">Copy Code</button>
+          </div>
+          <pre id="codeBlock"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE_URL = window.location.origin.startsWith('http')
+      ? window.location.origin
+      : "https://whatsapp-api-saas-platform.onrender.com";
+    const ENDPOINT_URL = `${API_BASE_URL}/api/v1/send-message`;
+
+    let currentUserId = localStorage.getItem('wa_saas_uid') || '';
+    let currentApiKey = '';
+    let pollInterval = null;
+    let selectedLang = 'js';
+
+    document.getElementById('endpointDisplay').innerText = ENDPOINT_URL;
+
+    if (currentUserId) {
+      document.getElementById('userIdInput').value = currentUserId;
+      checkStatus();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function copyText(text, label) {
+      if (!text) return showToast("Please launch workspace first");
+      navigator.clipboard.writeText(text);
+      showToast(label);
+    }
+
+    async function initSession() {
+      const uid = document.getElementById('userIdInput').value.trim();
+      if (!uid) return showToast("Please enter Merchant ID or Mobile Number");
+
+      currentUserId = uid;
+      localStorage.setItem('wa_saas_uid', uid);
+
+      document.getElementById('qrWrapper').style.display = 'flex';
+      document.getElementById('connectedBox').style.display = 'none';
+      document.getElementById('qrContainer').innerHTML = `<div class="qr-msg">Booting Instance...<br><span style="font-weight:500;color:#475569;">Generating QR (10-15s)</span></div>`;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/instance/init`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: uid })
+        });
+        const data = await res.json();
+        if (data.apiKey) {
+          currentApiKey = data.apiKey;
+          document.getElementById('apiKeyDisplay').innerText = data.apiKey;
+          renderSnippet();
+        }
+        startPolling();
+      } catch (err) {
+        showToast("Unable to connect to Backend Server");
+      }
+    }
+
+    function startPolling() {
+      if (pollInterval) clearInterval(pollInterval);
+      checkStatus();
+      pollInterval = setInterval(checkStatus, 3500);
+    }
+
+    async function checkStatus() {
+      if (!currentUserId) return;
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/instance/status/${currentUserId}`);
+        const data = await res.json();
+
+        const pill = document.getElementById('statusPill');
+        const statusText = document.getElementById('statusText');
+        const kpiStatus = document.getElementById('kpiStatus');
+        const kpiNumber = document.getElementById('kpiNumber');
+        const kpiSent = document.getElementById('kpiSent');
+
+        statusText.innerText = data.status;
+        kpiStatus.innerText = data.status;
+        kpiSent.innerText = data.messagesSent || 0;
+        pill.className = 'status-pill';
+
+        if (data.apiKey) {
+          currentApiKey = data.apiKey;
+          document.getElementById('apiKeyDisplay').innerText = data.apiKey;
+          renderSnippet();
+        }
+
+        const qrWrapper = document.getElementById('qrWrapper');
+        const qrContainer = document.getElementById('qrContainer');
+        const scanLine = document.getElementById('scanLine');
+        const connectedBox = document.getElementById('connectedBox');
+
+        if (data.status === 'CONNECTED') {
+          pill.classList.add('connected');
+          qrWrapper.style.display = 'none';
+          scanLine.style.display = 'none';
+          connectedBox.style.display = 'block';
+          const num = data.connectedNumber ? `+${data.connectedNumber}` : 'Active Device';
+          document.getElementById('waNumberText').innerText = num;
+          kpiNumber.innerText = num;
+          if (pollInterval) clearInterval(pollInterval);
+        } else if (data.qr) {
+          pill.classList.add('qr');
+          qrWrapper.style.display = 'flex';
+          connectedBox.style.display = 'none';
+          scanLine.style.display = 'block';
+          qrContainer.innerHTML = `<img src="${data.qr}" alt="Scan WhatsApp QR" />`;
+          kpiNumber.innerText = 'Awaiting Scan';
+        } else {
+          qrWrapper.style.display = 'flex';
+          connectedBox.style.display = 'none';
+          scanLine.style.display = 'none';
+          qrContainer.innerHTML = `<div class="qr-msg">Status: ${data.status}<br><span style="font-weight:500;color:#475569;">Please wait...</span></div>`;
+        }
+      } catch (e) {}
+    }
+
+    async function regenKey() {
+      if (!currentUserId) return showToast("Please launch workspace first");
+      const res = await fetch(`${API_BASE_URL}/api/instance/regenerate-key`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUserId })
+      });
+      const data = await res.json();
+      if (data.apiKey) {
+        currentApiKey = data.apiKey;
+        document.getElementById('apiKeyDisplay').innerText = data.apiKey;
+        renderSnippet();
+        showToast("New API Key Generated!");
+      }
+    }
+
+    async function logoutInstance() {
+      if (!currentUserId) return;
+      await fetch(`${API_BASE_URL}/api/instance/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: currentUserId })
+      });
+      showToast("WhatsApp Disconnected");
+      checkStatus();
+    }
+
+    async function sendTestMessage() {
+      const phone = document.getElementById('testPhone').value.trim();
+      const message = document.getElementById('testMsg').value.trim();
+      const outBox = document.getElementById('apiResponseBox');
+
+      if (!currentApiKey || !phone || !message) {
+        return showToast("Enter API Key, Mobile Number and Message");
+      }
+
+      outBox.style.display = 'block';
+      outBox.style.color = '#38bdf8';
+      outBox.innerText = 'Sending POST request to /api/v1/send-message...';
+
+      try {
+        const res = await fetch(ENDPOINT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': currentApiKey
+          },
+          body: JSON.stringify({ phone, message })
+        });
+        const data = await res.json();
+        outBox.style.color = data.success ? '#4ade80' : '#f87171';
+        outBox.innerText = JSON.stringify(data, null, 2);
+        if (data.success) {
+          showToast("✓ Message Sent!");
+          checkStatus();
+        }
+      } catch (err) {
+        outBox.style.color = '#f87171';
+        outBox.innerText = JSON.stringify({ success: false, error: err.message }, null, 2);
+      }
+    }
+
+    function switchLang(lang, el) {
+      selectedLang = lang;
+      document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      renderSnippet();
+    }
+
+    function renderSnippet() {
+      const key = currentApiKey || 'YOUR_API_KEY';
+      const labels = {
+        js: 'JavaScript (Fetch API)',
+        curl: 'cURL (Terminal / CLI)',
+        php: 'PHP (cURL Integration)',
+        python: 'Python (Requests)',
+        android: 'Android (Java + OkHttp)'
+      };
+      document.getElementById('codeLangLabel').innerText = labels[selectedLang];
+
+      const snippets = {
+        js: `fetch("${ENDPOINT_URL}", {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n    "x-api-key": "${key}"\n  },\n  body: JSON.stringify({\n    phone: "919876543210",\n    message: "Hello! Order confirmed via WAAPI."\n  })\n})\n.then(res => res.json())\n.then(data => console.log(data));`,
+        curl: `curl -X POST "${ENDPOINT_URL}" \\\n  -H "Content-Type: application/json" \\\n  -H "x-api-key: ${key}" \\\n  -d '{"phone": "919876543210", "message": "Hello from cURL!"}'`,
+        php: `<?php\n$ch = curl_init("${ENDPOINT_URL}");\ncurl_setopt($ch, CURLOPT_HTTPHEADER, [\n  "Content-Type: application/json",\n  "x-api-key: ${key}"\n]);\ncurl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([\n  "phone" => "919876543210",\n  "message" => "Hello from PHP!"\n]));\ncurl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\n$response = curl_exec($ch);\necho $response;`,
+        python: `import requests\n\nurl = "${ENDPOINT_URL}"\nheaders = {"x-api-key": "${key}"}\npayload = {"phone": "919876543210", "message": "Hello from Python!"}\n\nres = requests.post(url, json=payload, headers=headers)\nprint(res.json())`,
+        android: `OkHttpClient client = new OkHttpClient();\nString json = "{\\"phone\\":\\"919876543210\\",\\"message\\":\\"Hello from Android!\\"}";\nRequestBody body = RequestBody.create(json, MediaType.get("application/json"));\nRequest request = new Request.Builder()\n    .url("${ENDPOINT_URL}")\n    .addHeader("x-api-key", "${key}")\n    .post(body)\n    .build();\nclient.newCall(request).enqueue(...);`
+      };
+      document.getElementById('codeBlock').innerText = snippets[selectedLang];
+    }
+
+    function copySnippet() {
+      const code = document.getElementById('codeBlock').innerText;
+      navigator.clipboard.writeText(code);
+      showToast("Code Snippet Copied!");
+    }
+
+    renderSnippet();
+  </script>
+</body>
+</html>
